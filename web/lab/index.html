@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio · Cubo y red</title>
+<style>
+:root{--bg:#f7f5f0;--fg:#2b2a33;--mut:#8b8896;--line:#e3dfd6;--acc:#8f8aa8;--ok:#5b9b7a}
+@media (prefers-color-scheme:dark){:root{--bg:#17171c;--fg:#ecebf2;--mut:#8d8a9a;--line:#2a2a33;--acc:#a9a4c4;--ok:#7cc4a0}}
+*{box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,system-ui,sans-serif;
+  padding:env(safe-area-inset-top) max(20px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(20px,env(safe-area-inset-left))}
+main{height:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:clamp(20px,4vw,56px);max-width:1200px;margin:0 auto;padding-block:16px}
+section{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
+section+section{border-left:1px solid var(--line);padding-left:clamp(20px,4vw,56px)}
+h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+#escena{flex:1;min-height:0}
+#escena canvas{display:block;width:100%;height:100%}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,input{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 16px}
+button:active{background:var(--line)} button:disabled{opacity:.4}
+.mov button{flex:1;min-width:48px;padding:12px 0;font-weight:600}
+input{width:64px;text-align:center;padding:9px 6px}
+.estado{display:flex;justify-content:space-between;gap:12px;color:var(--mut);font-variant-numeric:tabular-nums;font-size:14px}
+#ok.si{color:var(--ok);font-weight:600}
+#hist{margin:0;min-height:1.5em;color:var(--mut);font:13px ui-monospace,Menlo,monospace;word-break:break-word}
+.red{flex:1;min-height:0;display:grid;place-items:center;container-type:size}
+.lienzo{position:relative;width:min(100cqw,216cqh);aspect-ratio:912/422;container-type:inline-size}
+.lienzo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lienzo text{fill:var(--fg);font:28px -apple-system,system-ui,sans-serif}
+.lienzo .t{fill:var(--mut);font-size:24px}
+.lienzo line,.lienzo path.f{stroke:var(--acc);stroke-width:2.2;fill:none}
+.lienzo circle.n{fill:var(--bg);stroke:var(--acc);stroke-width:2.2}
+#trazo{stroke:var(--ok);stroke-width:4.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#punto{fill:var(--ok);stroke:var(--bg);stroke-width:2}
+#salidaLinea{stroke:var(--ok)}
+#relu{cursor:pointer;outline:none}
+#relu:hover path.f,#relu:focus-visible path.f{stroke:var(--ok)}
+#zt,#yt{font-size:36px;font-weight:600;font-variant-numeric:tabular-nums}
+#yt.apagada{fill:var(--mut)}
+.lienzo .pos{position:absolute;transform:translate(-50%,-50%)}
+.lienzo input{width:100%;border:0;background:transparent;text-align:center;font-size:clamp(15px,4cqw,34px);padding:0;border-radius:0;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.lienzo input::-webkit-outer-spin-button,.lienzo input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.lienzo input:focus{outline:none;background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:8px}
+.lienzo .nodo{width:10cqw}
+.lienzo .chip{display:flex;align-items:center;gap:.8cqw;white-space:nowrap;width:19cqw;border:1px solid var(--line);border-radius:999px;background:var(--bg);padding:.5cqw 1.2cqw;font-size:clamp(13px,3cqw,26px);color:var(--mut)}
+.lienzo .chip input{font-size:clamp(15px,3.6cqw,30px)}
+#visor{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:16px;border:1px solid var(--line)}
+#visor canvas{position:absolute;inset:0;cursor:grab}
+.ent{display:flex;align-items:center;gap:6px;color:var(--mut)}
+#aviso{margin:0;min-height:1.4em;color:#c0564b;font-size:13px}
+.nota{margin:0;color:var(--mut);font-size:14px}
+@media (max-width:760px){main{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}section+section{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:12px}.nota,#hist{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h2>Cubo 2×2</h2>
+    <div id="escena"></div>
+    <div class="estado"><span id="ok">mezclado</span><span id="cuenta">0 movimientos</span></div>
+    <div class="fila mov" id="movs"></div>
+    <div class="fila">
+      <button id="bMezclar">Mezclar</button><input id="n" type="number" min="1" max="40" value="10" inputmode="numeric" aria-label="Número de movimientos">
+      <button id="bResolver">Deshacer todo</button><button id="bReiniciar">Reiniciar</button>
+    </div>
+    <p id="hist"></p>
+  </section>
+
+  <section>
+    <h2>Red neuronal</h2>
+    <div id="visor"><canvas aria-label="Red neuronal: arrastra para mover, rueda para hacer zoom, clic en una neurona para enfocarla"></canvas></div>
+    <div class="fila">
+      <label class="ent">x₁ <input id="x1" type="number" step="any" value="3"></label>
+      <label class="ent">x₂ <input id="x2" type="number" step="any" value="2"></label>
+      <button id="bVer">Ver toda la red</button>
+    </div>
+    <p id="aviso"></p>
+    <p class="nota">Rueda o pellizco = zoom · arrastra = mover · clic en una neurona = enfocarla · Esc = ver todo. Los números sobre las líneas son pesos (con zoom: entrada × peso); cada neurona tiene una sola salida. El cálculo lo hace el backend en Python.</p>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" integrity="sha384-XmJ9SoHtVOHoQUcKvFAzVXwdkKo1Ie3bhmSoIAkcdsHGaIrVJIkmozyq0FJeb/Ly" crossorigin="anonymous"></script>
+<script type="module">
+import { VistaCubo } from './vista.js';
+import { VisorRed } from './visor.js';
+import * as C from './cubo.js';
+
+const $ = (id) => document.getElementById(id);
+const vista = new VistaCubo($('escena'), { alCambiar: actualizar });
+
+function actualizar(v) {
+  const n = v.historial.length;
+  $('cuenta').textContent = n + (n === 1 ? ' movimiento' : ' movimientos');
+  const r = C.resuelto(v.estado);
+  $('ok').textContent = r ? 'resuelto ✓' : 'mezclado';
+  $('ok').className = r ? 'si' : '';
+  $('hist').textContent = v.historial.slice(-24).join(' ');
+}
+const esperar = (f) => { const t = setInterval(() => { if (!vista.ocupado()) { clearInterval(t); f(); } }, 100); };
+$('movs').innerHTML = C.MOVIMIENTOS.map((m) => `<button data-m="${m}">${m.replace("'", '′')}</button>`).join('');
+$('movs').addEventListener('click', (e) => { const m = e.target.dataset.m; if (m) vista.girar(m); });
+$('bMezclar').onclick = () => {
+  const n = Math.max(1, Math.min(40, +$('n').value || 10));
+  vista.rapido = true; vista.girarTodos(C.mezclar(n).movs);
+  esperar(() => { vista.rapido = false; });
+};
+$('bResolver').onclick = () => {
+  vista.rapido = true; vista.girarTodos(C.deshacer([...vista.historial]));
+  esperar(() => { vista.rapido = false; vista.historial = []; actualizar(vista); });
+};
+$('bReiniciar').onclick = () => vista.reiniciar();
+actualizar(vista);
+const visor = new VisorRed(document.querySelector('#visor canvas'));
+const fallo = () => { $('aviso').textContent = 'La red (backend) no responde.'; };
+visor.cargar().catch(fallo);
+let temporizador;
+for (const id of ['x1', 'x2']) {
+  $(id).addEventListener('focus', (e) => e.target.select());
+  $(id).addEventListener('input', () => {
+    clearTimeout(temporizador);
+    temporizador = setTimeout(() => {
+      if (!visor.red || ['x1', 'x2'].some((i) => $(i).value.trim() === '')) return;
+      visor.calcular([+$('x1').value, +$('x2').value]).then(() => { $('aviso').textContent = ''; }).catch(fallo);
+    }, 120);
+  });
+}
+$('bVer').onclick = () => visor.enfocar(null);
+window.vista = vista;
+window.visor = visor;
+</script>
+</body>
+</html>

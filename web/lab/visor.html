@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Visor de la red</title>
+<style>
+:root{--bg:#f7f5f0;--fg:#2b2a33;--mut:#8b8896;--line:#e3dfd6;--acc:#8f8aa8;--ok:#5b9b7a}
+@media (prefers-color-scheme:dark){:root{--bg:#17171c;--fg:#ecebf2;--mut:#8d8a9a;--line:#2a2a33;--acc:#a9a4c4;--ok:#7cc4a0}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,system-ui,sans-serif}
+#visor{position:fixed;inset:0}
+#aviso{position:fixed;left:16px;bottom:12px;margin:0;color:#c0564b;font-size:13px}
+</style>
+</head>
+<body>
+<div id="visor"><canvas></canvas></div>
+<p id="aviso"></p>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" integrity="sha384-XmJ9SoHtVOHoQUcKvFAzVXwdkKo1Ie3bhmSoIAkcdsHGaIrVJIkmozyq0FJeb/Ly" crossorigin="anonymous"></script>
+<script type="module">
+import { VisorRed } from './visor.js';
+const visor = new VisorRed(document.querySelector('canvas'));
+visor.cargar().catch(() => { document.getElementById('aviso').textContent = 'El backend no responde.'; });
+window.visor = visor;   // para probar desde la consola
+</script>
+</body>
+</html>
