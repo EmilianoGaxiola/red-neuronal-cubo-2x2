@@ -1,12 +1,12 @@
-// Vista 3D del cubo (three.js). La lógica vive en cubo.js; aquí solo se dibuja lo que dice el estado.
+// Vista 3D del cubo (three.js). La lógica está en cubo.js.
 import * as THREE from '../vendor/three/three.module.min.js';
 import * as C from './cubo.js';
 
-const HEX = [0xffffff, 0xffeb94, 0xadebb3, 0x9ed2f6, 0xffc4d9, 0xffc48a];   // U D F B R L: blanco, amarillo, verde, azul cielo, rosa, naranja (pastel, color exacto)
+const HEX = [0xffffff, 0xffeb94, 0xadebb3, 0x9ed2f6, 0xffc4d9, 0xffc48a];   // U D F B R L: blanco, amarillo, verde, azul cielo, rosa, naranja
 const EJES_V = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
 const GRADOS = { R: [0, -1], U: [1, -1], F: [2, -1] };                        // eje y sentido horario (−90°)
 
-// Pegatina con esquinas redondeadas (más suave que un cuadrado)
+// Pegatina con esquinas redondeadas
 const PEGATINA = (() => {
   const w = 0.8, r = 0.16, h = w / 2, f = new THREE.Shape();
   f.moveTo(-h + r, -h); f.lineTo(h - r, -h); f.quadraticCurveTo(h, -h, h, -h + r);
@@ -69,7 +69,6 @@ export class VistaCubo {
     this.cubitos.forEach((g, c) => { for (let a = 0; a < 3; a++) g.userData.pegatinas[a].material.color.setHex(HEX[this.estado[3 * c + a]]); });
   }
 
-  // ---- movimientos ----
   girar(mov) { this.cola.push(mov); }
   girarTodos(movs) { movs.forEach((m) => this.girar(m)); }
 
@@ -116,7 +115,6 @@ export class VistaCubo {
     this.pintar(); this.alCambiar(this);
   }
 
-  // ---- arrastrar para rotar la vista ----
   #arrastre() {
     const el = this.render.domElement; let ult = null;
     el.style.touchAction = 'none';

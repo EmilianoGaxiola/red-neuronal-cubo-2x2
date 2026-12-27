@@ -21,7 +21,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 import { VisorRed } from './visor.js';
 const visor = new VisorRed(document.querySelector('canvas'));
 visor.cargar().catch(() => { document.getElementById('aviso').textContent = 'El backend no responde.'; });
-window.visor = visor;   // para probar desde la consola
+window.visor = visor;
 </script>
 </body>
 </html>

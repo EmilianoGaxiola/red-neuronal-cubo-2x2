@@ -1,5 +1,4 @@
-// Cubo de Rubik 2×2 — lógica propia, sin librerías (corre en el navegador y en Node).
-//
+// Lógica del cubo Rubik 2×2 (corre en el navegador y en Node).
 // Estado = 24 pegatinas (8 esquinas × 3 caras), un número 0–5 por pegatina (el color).
 // Se deja fija la esquina (−1,−1,−1): con solo R, U y F (y sus inversos) nunca se mueve,
 // así no contamos giros del cubo entero y quedan 3 674 160 estados posibles.
@@ -18,7 +17,6 @@ export const eje = (s) => s % 3;
 export const normal = (s) => { const n = [0, 0, 0]; n[eje(s)] = posicion(s)[eje(s)]; return n; };
 const indice = (p, n) => 3 * (4 * (p[0] > 0) + 2 * (p[1] > 0) + (p[2] > 0)) + n.findIndex((v) => v !== 0);
 
-// Color de la cara a la que apunta una normal
 const colorDeNormal = (n) => n[1] === 1 ? COLORES.U : n[1] === -1 ? COLORES.D : n[2] === 1 ? COLORES.F
   : n[2] === -1 ? COLORES.B : n[0] === 1 ? COLORES.R : COLORES.L;
 

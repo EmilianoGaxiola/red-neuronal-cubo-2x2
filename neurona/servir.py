@@ -1,7 +1,4 @@
-"""Sirve el laboratorio en local: http://127.0.0.1:5001/lab/
-Una sola orden:  python servir.py
-Sirve la carpeta ../web (la página) y la ruta /api/neurona (el código de neurona.py).
-"""
+"""Servidor local del laboratorio: http://127.0.0.1:5001/lab/"""
 from pathlib import Path
 
 from flask import Flask, redirect, send_from_directory

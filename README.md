@@ -67,13 +67,6 @@ python3 -m unittest -v
 | `web/lab/vista.js` | Cubo en 3D |
 | `web/lab/visor.js` | Visor de la red |
 
-## Quién hizo qué
-
-Es un proyecto para aprender cómo funciona una red por dentro, y lo hago con ayuda de Claude Code.
-
-- **Yo:** `neurona.py`, `capa.py`, la primera ruta de la API y el inicio de `red.py`.
-- **Claude Code:** el resto de `red.py`, las rutas de la red en la API y la página web (simulador y visor).
-
 ## Licencias de terceros
 
 - [three.js](https://threejs.org) r160, licencia MIT. Va incluido en `web/vendor/three/` con su licencia.

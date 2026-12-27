@@ -1,4 +1,4 @@
-// Visor de la red en canvas 2D. El front NO calcula nada: dibuja lo que responde el backend.
+// Visor de la red en canvas 2D. Dibuja lo que responde el backend:
 //   GET  ../api/red/nueva  -> { red }     (la red: capas de neuronas {pesos, b})
 //   POST ../api/red        -> { capas }   (por neurona: [z, salida])
 //
@@ -31,16 +31,16 @@ export class VisorRed {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.camara = { x: 0, y: 0, k: 1 };
-    this.red = null;                      // capas de {pesos, b}
+    this.red = null;
     this.capas = null;                    // resultado: capas[i][j] = [z, salida]
     this.nodos = [];                      // { col, fila, x, y } en coordenadas del mundo
-    this.foco = null;                     // neurona enfocada
+    this.foco = null;
     this.hover = null;
     this.pendiente = false;
     this.ajusteAuto = true;               // mientras nadie mueva la cámara, se ajusta sola al tamaño
     this.tween = null;
     this.vel = { x: 0, y: 0 };
-    this.corre = false;                   // inercia en marcha
+    this.corre = false;
     this.punteros = new Map();
     this.rev = new Map();                 // llave -> { v: 0..1, meta, tw }  (aparición animada de cada detalle)
     this.vistos = new Set();
@@ -101,7 +101,6 @@ export class VisorRed {
   // Valor que muestra cada neurona: la entrada (col 0) o la salida de la capa.
   valor(col, fila) { return col === 0 ? this.entradas[fila] : this.capas[col - 1][fila][1]; }
 
-  // ---- coordenadas ----
   // px, py = píxeles dentro del canvas. Es la inversa de lo que hace #dibujar con la cámara.
   aMundo(px, py) {
     const c = this.camara;
@@ -122,7 +121,6 @@ export class VisorRed {
     return { x: 0, y: 0, k: limitar(Math.min(this.ancho / w, this.alto / h), K_MIN, K_MAX) };
   }
 
-  // ---- cámara ----
   #detener() {
     this.corre = false;
     this.vel = { x: 0, y: 0 };
@@ -140,7 +138,6 @@ export class VisorRed {
     this.pedirDibujo();
   }
 
-  // movimiento suave de la cámara con GSAP (expo.out: llega rápido y se asienta despacio)
   #animar(destino) {
     this.#detener();
     if (REDUCIR || !g) { Object.assign(this.camara, destino); this.pedirDibujo(); return; }
@@ -168,7 +165,6 @@ export class VisorRed {
     requestAnimationFrame(paso);
   }
 
-  // ---- eventos ----
   #eventos() {
     const cv = this.canvas;
     cv.style.touchAction = 'none';
@@ -195,7 +191,7 @@ export class VisorRed {
       if (!ant) { this.#pasarPor(p); return; }
       this.punteros.set(e.pointerId, p);
 
-      if (this.punteros.size === 2) {                       // pellizco: dos dedos = zoom
+      if (this.punteros.size === 2) {
         const d = this.#distanciaPunteros();
         const [a, b] = [...this.punteros.values()];
         if (this.distPinch > 0) this.#zoomEn((a.x + b.x) / 2, (a.y + b.y) / 2, d / this.distPinch);
@@ -217,8 +213,8 @@ export class VisorRed {
       const p = this.#local(e);
       this.punteros.delete(e.pointerId);
       if (this.punteros.size > 0) return;
-      if (!this.arrastro) this.enfocar(this.#nodoEn(p));                 // fue un clic, no un arrastre
-      else if (performance.now() - this.ultimoMov < 80) this.#inercia(); // soltó en movimiento
+      if (!this.arrastro) this.enfocar(this.#nodoEn(p));
+      else if (performance.now() - this.ultimoMov < 80) this.#inercia();
     };
     cv.addEventListener('pointerup', soltar);
     cv.addEventListener('pointercancel', (e) => this.punteros.delete(e.pointerId));
@@ -233,7 +229,6 @@ export class VisorRed {
     return Math.hypot(a.x - b.x, a.y - b.y);
   }
 
-  // neurona bajo un punto de pantalla (la más cercana dentro de su radio), o null
   #nodoEn(p) {
     if (!p) return null;
     const m = this.aMundo(p.x, p.y);
@@ -251,7 +246,7 @@ export class VisorRed {
     if (n !== this.hover) { this.hover = n; this.pedirDibujo(); }
   }
 
-  // ---- dibujo bajo demanda: solo cuando algo cambia, no 60 veces por segundo ----
+  // Dibuja solo cuando algo cambia, no 60 veces por segundo
   pedirDibujo() {
     if (this.pendiente) return;
     this.pendiente = true;
@@ -263,9 +258,9 @@ export class VisorRed {
     const dpr = Math.min(devicePixelRatio, 2);
     this.ancho = caja.clientWidth;
     this.alto = caja.clientHeight;
-    this.canvas.width = this.ancho * dpr;          // tamaño interno (nítido en retina)
+    this.canvas.width = this.ancho * dpr;
     this.canvas.height = this.alto * dpr;
-    this.canvas.style.width = this.ancho + 'px';   // tamaño en pantalla
+    this.canvas.style.width = this.ancho + 'px';
     this.canvas.style.height = this.alto + 'px';
     this.dpr = dpr;
     if (this.ajusteAuto && this.capas) Object.assign(this.camara, this.#vistaCompleta());
@@ -315,7 +310,6 @@ export class VisorRed {
     }
     ctx.globalAlpha = 1;
 
-    // neuronas (solo los círculos; el texto va en otra pasada, en píxeles de pantalla)
     for (const n of this.nodos) {
       const y = this.valor(n.col, n.fila);
       const esFoco = n === foco;
@@ -325,7 +319,7 @@ export class VisorRed {
       ctx.fill();
       ctx.lineWidth = esFoco ? 4 : n === this.hover ? 3.4 : 2.2;
       ctx.strokeStyle = esFoco ? col.ok : (y === 0 && n.col > 0 ? col.mut : col.acc);   // ReLU apagada = gris
-      if (esFoco) { ctx.shadowColor = col.ok; ctx.shadowBlur = 18 * dpr; }               // brillo suave
+      if (esFoco) { ctx.shadowColor = col.ok; ctx.shadowBlur = 18 * dpr; }
       ctx.stroke();
       ctx.shadowBlur = 0;
     }
@@ -333,7 +327,6 @@ export class VisorRed {
     this.#textos(col, etiquetas);
   }
 
-  // ---- aparición animada con GSAP ----
   // Cada detalle tiene una llave y un valor v (0 = oculto, 1 = visible). Cuando el LOD decide mostrarlo u
   // ocultarlo, GSAP mueve v con ease y el dibujo lo usa como opacidad, subida y escala. Las partes de una
   // misma neurona entran escalonadas (retraso).
@@ -386,7 +379,7 @@ export class VisorRed {
 
   // Anatomía de una neurona cuando se ve grande (todo proporcional a su radio r, en píxeles de pantalla).
   // Dentro del círculo: z, la ReLU con su punto y la salida y. Fuera: el sesgo (arriba, con su línea) y,
-  // con muchísimo zoom, la cuenta de z (abajo). Los números salen del backend; aquí solo se dibujan.
+  // con muchísimo zoom, la cuenta de z (abajo).
   #anatomia(n, p, r, col, fuente, reservar) {
     const { ctx } = this;
     const id = `n${n.col}.${n.fila}`;
@@ -397,7 +390,7 @@ export class VisorRed {
     const texto = (nombre, s, dy, tam, color, retraso = 0) =>
       parte(nombre, retraso, () => { fuente(tam); ctx.fillStyle = color; ctx.fillText(s, p.x, p.y + dy * r); }, p.x, p.y + dy * r);
 
-    if (n.col === 0) {                                          // entrada: su nombre y su valor
+    if (n.col === 0) {
       const sub = '₀₁₂₃₄₅₆₇₈₉'[n.fila + 1] ?? String(n.fila + 1);
       texto('nombre', `x${sub}`, -0.32, limitar(r * 0.22, 10, 22), col.mut);
       texto('valor', fmt(this.valor(0, n.fila)), 0.12, limitar(r * 0.42, 14, 40), col.fg, 0.08);
@@ -418,7 +411,7 @@ export class VisorRed {
       ctx.save(); ctx.globalAlpha *= 0.55; ctx.strokeStyle = col.mut;
       ctx.beginPath(); ctx.moveTo(x0, base); ctx.lineTo(p.x, base); ctx.lineTo(p.x + ancho, base - ancho); ctx.stroke();
       ctx.restore();
-      const t = (z / Math.max(5, Math.abs(z))) * v;               // el punto viaja de 0 hacia su z
+      const t = (z / Math.max(5, Math.abs(z))) * v;
       const dx = p.x + t * ancho, dy = base - Math.max(0, t) * ancho;
       ctx.strokeStyle = col.ok; ctx.lineWidth *= 1.8;
       ctx.beginPath(); ctx.moveTo(x0, base); if (t > 0) ctx.lineTo(p.x, base); ctx.lineTo(dx, dy); ctx.stroke();
@@ -426,7 +419,6 @@ export class VisorRed {
     }, p.x, base);
     if (r >= 60) texto('relu-nombre', 'ReLU', 0.5, Math.max(9, sz * 0.7), col.mut, 0.14);
 
-    // salida y: cápsula FUERA del círculo, a la derecha, con su línea (la salida única de la neurona)
     const tamY = limitar(sz * 1.05, 10, 18), colY = y === 0 ? col.mut : col.ok;
     const sy = `y = ${fmt(y)}`, my = this.#medir(sy, tamY), xy = p.x + r + 26 + my.w / 2;
     reservar({ x0: p.x + r, x1: xy + my.w / 2 + 3, y0: p.y - my.h / 2 - 3, y1: p.y + my.h / 2 + 3 });
@@ -438,7 +430,6 @@ export class VisorRed {
       this.#capsula(sy, xy, p.y, tamY, y === 0 ? col.mut : col.fg, col);
     }, xy, p.y);
 
-    // sesgo: cápsula FUERA del círculo, arriba, con una línea que entra a la neurona
     const tamB = limitar(sz * 0.9, 9, 16), yb = p.y - r - 30;
     const sb = `sesgo  b = ${fmt(b)}`;
     const mb = this.#medir(sb, tamB);
@@ -470,7 +461,7 @@ export class VisorRed {
   // encimaría con otra o con una neurona se omite; al acercarte hay más espacio y van apareciendo (GSAP).
   #textos(col, conexiones) {
     const { ctx, camara: c, dpr, foco } = this;
-    const k = c.k, r = RADIO * k;                       // r = radio de una neurona en pantalla
+    const k = c.k, r = RADIO * k;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -488,7 +479,7 @@ export class VisorRed {
       });
     // etiqueta suelta con control de choques: si no cabe se esconde (animada), si cabe aparece (animada)
     const etiqueta = (llave, s, x, y, tam, color, alpha = 1, retraso = 0) => {
-      if (x < -60 || y < -30 || x > this.ancho + 60 || y > this.alto + 30) return;     // fuera de pantalla
+      if (x < -60 || y < -30 || x > this.ancho + 60 || y > this.alto + 30) return;
       fuente(tam);
       const w = ctx.measureText(s).width;
       const q = { x0: x - w / 2 - 4, x1: x + w / 2 + 4, y0: y - tam / 2 - 3, y1: y + tam / 2 + 3 };
